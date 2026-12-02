@@ -4,4 +4,3 @@
 ## For execution use `npm run wdio`
 ## For generating Allure reports use `npx allure generate allure-results --clean` and for opening `npx allure open`
 
-## For 
