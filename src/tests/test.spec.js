@@ -1,71 +1,66 @@
-const { ROUTES } = require('./constants/routes');
-const { SERVICES } = require('./constants/services');
+const { mainPage, aboutPage, careersPage, servicesPage } = require('../po');
+const data = require('./data/test-data.json');
 
 describe('Main page', () => {
     before(async () => {
-        await browser.url(ROUTES.HOME);
+        await mainPage.open();
     });
-
     it('should have the correct title', async () => {
         await expect(browser).toHaveTitle(expect.stringContaining('EPAM'));
     });
     it('should have correctly opened webpage', async () => {
-        const mainPageTitleLocator = await $("(//span[text()=\": Accelerating AI-Native Enterprise-Wide Transformation\"])[1]");
-        // toHaveText() method is used for checking the containing of the text in the element!
-        await expect(mainPageTitleLocator).toHaveText('Accelerating AI-Native Enterprise-Wide Transformation', { containing: true});  
+        await expect(mainPage.titleLocator).toHaveText(data.testData.MainPage.text, { containing: true });
     });
 });
+
 describe('Careers page', () => {
-    beforeEach(async () => {
-        await browser.url(ROUTES.CAREERS);
+    before(async () => {
+        await careersPage.open();
     });
 
     it('should have the correct title', async () => {
         await expect(browser).toHaveTitle(expect.stringContaining('Careers'));
     });
-    it('Should find specific jobs', async() =>{
-        // The hardcoded Locators and Values could be used from data file
-        let jobName = "QA Automation Engineer"; 
-        // The logic is following, on Careers page,click on start your search button, then input the job name
-        // and clicking search button,after that validating in the job results array items contain the job name
-        const searchInputLocator = await $("//input[@name='search']");
-        await $("(//span[text()='Start Your Search Here'])[1]").click();
-        await searchInputLocator.setValue('Automation Engineer');
-        await $("//button[@name='submit_search_box_button']").click();
-        const jobTitles = await $$(".JobCard_labelLink__cslqy");
-        for(const jobTitle of jobTitles) {
-            await expect(jobTitle).toHaveText(jobName, { containing: true, ignoreCase: true })
+
+    it('Should find specific jobs', async () => {
+        const jobName = data.testData.CareersPage.text;
+
+        await careersPage.searchLocator.click();
+        await careersPage.searchInputLocator.setValue(jobName);
+        await careersPage.searchButtonLocator.click();
+
+        await careersPage.firstJobTitleLocator.waitForDisplayed({ timeout: 5000 });
+        const jobTitles = await careersPage.jobTitlesLocator;
+
+        expect(jobTitles.length).toBeGreaterThan(0);
+
+        for (const jobTitle of jobTitles) {
+            // Soft assertion is used to continue checking all job titles were matched,even one fails
+            await expect.soft(jobTitle).toHaveText(jobName, { containing: true, ignoreCase: true });
         }
-    })
+    });
 });
 
 describe('About page', () => {
-    beforeEach(async () => {
-        await browser.url(ROUTES.ABOUT);
+    before(async () => {
+        await aboutPage.open();
     });
 
     it('should have correctly opened webpage', async () => {
-        const aboutPageTitleLocator = await $("//h1//span//span[text()='About']");
-        await expect(aboutPageTitleLocator).toExist();
+        await expect(aboutPage.titleLocator).toHaveText(data.testData.AboutPage.text, { containing: true });
     });
 
 });
 
 describe('Services Page', () => {
     before(async () => {
-        await browser.url(ROUTES.SERVICES);
+        await servicesPage.open();
     });
 
     it('Should Validate the services List Items', async () => {
-        const selector = "//div[@class='button-in-columns']//span[@class='button__content button__content--desktop']";
-        const servicesListItems = await $$(selector);
-        const actualServices = [];
+        const actualServices = await servicesPage.serviceListItems();
 
-        for (const service of servicesListItems) {
-            actualServices.push((await service.getText()).trim());
-        }
-
-        const expectedServices = Array.isArray(SERVICES) ? SERVICES : Object.values(SERVICES);
+        const expectedServices = Array.isArray(data.testData.services) ? data.testData.services : Object.values(data.testData.services);
 
         expect(actualServices.sort()).toEqual([...expectedServices].sort());
     });
