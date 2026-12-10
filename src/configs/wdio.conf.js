@@ -1,3 +1,4 @@
+
 exports.config = {
     //
     // ====================
@@ -21,7 +22,7 @@ exports.config = {
     // of the config file unless it's absolute.
     //
     specs: [
-        "../tests/*.spec.js"
+        "../features/*.feature"
     ],
     // Patterns to exclude.
     exclude: [
@@ -52,7 +53,6 @@ exports.config = {
     capabilities: [{
         // capabilities for local browser web tests
         browserName: 'chrome',
-        browserVersion: 'stable'
     }, {
         browserName: 'firefox',
     }],
@@ -112,7 +112,7 @@ exports.config = {
     //
     // Make sure you have the wdio adapter package for the specific framework installed
     // before running any tests.
-    framework: 'mocha',
+    framework: 'cucumber',
     
     //
     // The number of times to retry the entire specfile when it fails as a whole
@@ -135,7 +135,7 @@ exports.config = {
             disableWebdriverScreenshotsReporting: false,    
         }]
     ],
-    afterTest: async function (test, context, { error, result, duration, passed, retries }) {
+    afterStep: async function (test, context, { error, result, duration, passed, retries }) {
         if (error || !passed) {
             await browser.takeScreenshot();
         }
@@ -144,9 +144,16 @@ exports.config = {
 
     // Options to be passed to Mocha.
     // See the full list at http://mochajs.org/
-    mochaOpts: {
-        ui: 'bdd',
-        timeout: 60000
+    cucumberOpts: {
+        require: ['./features/step-definitions/**/*.js'],
+        backtrace: false,
+        dryRun: false,
+        failFast: false,
+        snippets: true,
+        source: true,
+        strict: false,
+        timeout: 60000,
+        ignoreUndefinedDefinitions: false
     },
 
     //
